@@ -11,7 +11,8 @@ A skill for coding agents that work in neighboring herdr panes while the user wa
 
 | Path | What |
 | :--- | :--- |
-| `skill/SKILL.md` | picks the mode |
+| `skill/SKILL.md` | protocol between panes, picks the mode |
+| `skill/ask.sh` | sends a message to a pi pane, waits, prints its final response |
 | `skill/debate.md` | debate mode |
 | `skill/delegate.md` | delegation mode |
 | `pi/co-op.md` | prompt template so `/co-op` works in pi (pi's own form is `/skill:co-op`) |

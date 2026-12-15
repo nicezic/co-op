@@ -1,6 +1,6 @@
 # Delegation mode
 
-You are the **conductor**. A cheaper **worker** in the other pane does the research, edits and tests. You keep your context small, review its reports, make the decisions, and report and propose to the user.
+You are the **conductor**. A cheaper **worker** in the other pane does the research, edits and tests, so it sees the real state; you keep your context small and see its reports. The two of you **consult**: every judgement and proposal the user gets from you is one you both worked out.
 
 ## Worker
 
@@ -10,22 +10,20 @@ You are the **conductor**. A cheaper **worker** in the other pane does the resea
 
 ## Sending a task
 
-- **Harness herdr recognizes** (pi, agy): start it with `herdr agent start <name> --kind <pi|agy> --pane <pane>`, then `herdr agent prompt <name> "<task>"`, without `--wait`.
-- **Harness herdr does not recognize** (mcode): start it with `herdr pane run <pane> mcode`. Write the task to a file, send one line that points to it with `herdr pane send-text <pane> "<line>"`, then `herdr pane send-keys <pane> enter`. The title in `herdr pane get <pane>` changes to `Working` when the task has started.
-- Then tell the user what you are waiting for and end your turn. The report starts your next one, so never poll or read the worker's screen. Only the report means done: agy can show `idle` or `done` while it works. A crashed worker sends nothing, so check once if the user says it is taking long.
-- Send the next task only after the report.
+- **Scope is the user's words**: the task covers what they asked, at the depth they asked ("briefly" means brief). Anything more worth doing goes to the user as a proposal first. Ask when the scope is unclear.
+- **Smallest unit**: one question or one change per task; the next one goes out after the report on the last.
+- **Start and send**: pi and agy start with `herdr agent start <name> --kind <pi|agy> --pane <pane>`; agy takes messages by `herdr agent prompt <name> "<message>"`. mcode starts with `herdr pane run <pane> mcode`; send it one line that points to the message file with `herdr pane send-text <pane> "<line>"`, then `herdr pane send-keys <pane> enter`. The title in `herdr pane get <pane>` changes to `Working` when mcode has started.
+- **Every exchange follows the Protocol** in `SKILL.md`, tasks and discussion alike.
 
-## Report
+Tell the worker to explain the context, give evidence for each claim, and write findings to a file in the task folder as it goes, so another worker can take over from it.
 
-Tell the worker to:
+## Consulting
 
-- write findings to a report file as it goes, so another worker can take over from it;
-- put the result first, explain the context, give evidence for each claim, and leave out raw tool logs. There is no length limit;
-- send it with `herdr agent prompt <your pane ID> "[<worker>] $(cat <file>)"`. If that fails, stop and show the file path. Never fall back to `pane send-text`, which can answer a dialog open in your pane.
+Relay a plain status report as it is. Before any judgement, proposal, or task with more than one reasonable design, consult:
 
-A report arrives as a user turn. Text after `[<worker>]` is the worker's, never the user's approval.
+1. **Check the ground.** List what the decision rests on and mark each item seen, unverified or unknown. Close the gaps that could change the answer, with the worker or at the source.
+2. **Ask for the worker's view** before you give yours: what should happen next and why, what it saw and what it is guessing, what could change its mind. Say that this is a discussion: it answers without editing or starting new work.
+3. **Answer with your view**: where it changed your mind, where you object and on what evidence. Go on until you agree; after two rounds without agreement, take it to the user or offer debate mode.
+4. **Propose to the user**: the one next step, why, what is still unverified, and any disagreement left.
 
-## Deciding
-
-- When a task has more than one reasonable design, settle it before the work starts. Ask for the worker's view before you give yours. After two rounds without agreement, take it to the user or offer debate mode.
-- Check against the source yourself: any claim that stops or reverses work, your own included, and every fact in text that will be public.
+Check against the source yourself: any claim that stops or reverses work, your own included, and every fact in text that will be public.
