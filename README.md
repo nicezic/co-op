@@ -2,13 +2,18 @@
 
 > Personal proof of concept. It is wired to my own setup (herdr, Claude Code, pi, agy), so expect to adapt it.
 
-A skill for coding agents: two agents in left and right herdr panes debate one task as peers while the user watches both panes. Models from different families catch what the other misses. The user's words reach both panes verbatim, materials are shared as files, and disagreement is kept.
+A skill for coding agents that work in neighboring herdr panes while the user watches. It has two modes:
+
+- **Debate**: two agents debate one task as peers. Models from different families catch what the other misses. The user's words reach both panes verbatim, materials are shared as files, and disagreement is kept.
+- **Delegation**: one agent conducts and a cheaper worker does the research, edits and tests, then reports back.
 
 ## Layout
 
 | Path | What |
 | :--- | :--- |
-| `skill/SKILL.md` | the skill |
+| `skill/SKILL.md` | picks the mode |
+| `skill/debate.md` | debate mode |
+| `skill/delegate.md` | delegation mode |
 | `pi/co-op.md` | prompt template so `/co-op` works in pi (pi's own form is `/skill:co-op`) |
 | `docs/` | meeting notes, `yymmdd-title.md` |
 
