@@ -12,7 +12,7 @@ You are the **conductor**. A cheaper **worker** in the other pane does the resea
 
 - **Scope is the user's words**: the task covers what they asked, at the depth they asked ("briefly" means brief). Anything more worth doing goes to the user as a proposal first. Ask when the scope is unclear.
 - **Smallest unit**: one question or one change per task; the next one goes out after the report on the last.
-- **Start and send**: pi and agy start with `herdr agent start <name> --kind <pi|agy> --pane <pane>`; agy takes messages by `herdr agent prompt <name> "<message>"`. mcode starts with `herdr pane run <pane> mcode`; send it one line that points to the message file with `herdr pane send-text <pane> "<line>"`, then `herdr pane send-keys <pane> enter`. The title in `herdr pane get <pane>` changes to `Working` when mcode has started.
+- **Start and send**: pi, Claude Code, and agy start with `herdr agent start <name> --kind <pi|claude|agy> --pane <pane>`; exchanges with pi, Claude Code, and agy go through `ask.sh` (the Protocol in `SKILL.md`), which adds the reply-file footer for agy. mcode starts with `herdr pane run <pane> mcode`; send it one line that points to the message file with `herdr pane send-text <pane> "<line>"`, then `herdr pane send-keys <pane> enter`. The title in `herdr pane get <pane>` changes to `Working` when mcode has started.
 - **Every exchange follows the Protocol** in `SKILL.md`, tasks and discussion alike.
 
 Tell the worker to explain the context, give evidence for each claim, and write findings to a file in the task folder as it goes, so another worker can take over from it.
