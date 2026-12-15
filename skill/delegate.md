@@ -5,12 +5,12 @@ You are the **conductor**. A cheaper **worker** in the other pane does the resea
 ## Worker
 
 - Use the worker the user names, otherwise the co-op worker row in `~/wiki/user/models-and-providers.md`. The row is a weak default: propose another when it is out of quota or does not fit. A paid model needs the user's permission.
-- Start each ticket in a fresh worker session. `ctrl+c` twice, a second apart, exits agy and mcode to the shell.
+- Start each ticket in a fresh worker session. `/new` does it in pi; `ctrl+c` twice, a second apart, exits agy and mcode to the shell.
 - The worker does not load this skill. Your task message tells it all it needs.
 
 ## Sending a task
 
-- **Harness herdr recognizes** (agy): `herdr agent prompt <name> "<task>"`, without `--wait`.
+- **Harness herdr recognizes** (pi, agy): start it with `herdr agent start <name> --kind <pi|agy> --pane <pane>`, then `herdr agent prompt <name> "<task>"`, without `--wait`.
 - **Harness herdr does not recognize** (mcode): start it with `herdr pane run <pane> mcode`. Write the task to a file, send one line that points to it with `herdr pane send-text <pane> "<line>"`, then `herdr pane send-keys <pane> enter`. The title in `herdr pane get <pane>` changes to `Working` when the task has started.
 - Then tell the user what you are waiting for and end your turn. The report starts your next one, so never poll or read the worker's screen. Only the report means done: agy can show `idle` or `done` while it works. A crashed worker sends nothing, so check once if the user says it is taking long.
 - Send the next task only after the report.
