@@ -59,7 +59,7 @@ Send in the background (Claude Code: Bash `run_in_background`): `~/.agents/skill
 
 1. **Survey.** The worker finds out how things stand and reports.
 2. **Consult.** Before any judgement with more than one reasonable answer, the conductor asks for the worker's view, then gives its own. It opens the source itself for whatever would stop or reverse the work or will be public. After two rounds without agreement, the user decides.
-3. **Propose.** Give the user one next step, the reason, what is unverified, and any disagreement as each side holds it.
+3. **Propose.** Give the user one next step, the reason, the trade-off (what is lost as well as gained), what is unverified, and any disagreement as each side holds it.
 4. **Do one unit.** One question or one change per message, at the depth the user asked for. The worker does it and reports; the conductor reviews the diff.
 
 Repeat from 2 until the user is satisfied.
