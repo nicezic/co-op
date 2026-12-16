@@ -22,7 +22,7 @@ A better result than one agent alone, for fewer expensive tokens, with the user 
 - **One picture.** Both know the goal, the current state and the reasons behind it. Nobody starts with that picture, so every message carries what the other side lacks.
 - **Uneven cost.** The side whose tokens cost more, usually the conductor (Opus 5.5), saves them. The other, usually the worker (pi, `minimax/DeepSeek-Flash`), does the searching, long reading and testing, and passes on the points that matter with the lines to open.
 - **Both think.** When an instruction looks odd, the facts do not fit the plan, or the user should decide, either one says so right away, with the evidence, before going on.
-- **The user's words travel whole.** Everything the user says reaches the other pane word for word, short remarks and corrections included: right away while it is working, otherwise at the top of the next message. Only the user approves; the other agent's agreement is not approval. Files outside the task folder change after that approval.
+- **The user's words travel whole.** Everything the user says in either pane reaches the other word for word, short remarks and corrections included: right away while it is working, otherwise at the top of the next message. When the user spoke to only one pane, that pane, worker included, sends the words right away with a line on what it did and which files it changed. Only the user approves; the other agent's agreement is not approval. Files outside the task folder change after that approval.
 - **Finished means checked.** The work does what the user asked, someone saw it work, and whatever was not checked is named.
 
 ## Messages
@@ -38,7 +38,7 @@ Each message is a file in the task folder `~/tmp/<mmdd>-<hh>-<task>-<model>/`. E
 <the goal, what the user approved, what is only your proposal, the one thing to do next, how you will both know it is done>
 ```
 
-The first message names `~/.agents/skills/co-op/SKILL.md` for the other agent to read, so both work from the same values.
+The first message names `~/.agents/skills/co-op/SKILL.md` for the other agent to read, so both work from the same values, and gives the sender's pane ID.
 
 A report opens with `[worker · <model>]` and lets the conductor decide without redoing the work:
 
