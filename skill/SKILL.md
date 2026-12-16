@@ -22,7 +22,7 @@ A better result than one agent alone, for fewer expensive tokens, with the user 
 - **One picture.** Both know the goal, the current state and the reasons behind it. Nobody starts with that picture, so every message carries what the other side lacks.
 - **Uneven cost.** The side whose tokens cost more, usually the conductor (Opus 5.5), saves them. The other, usually the worker (pi, `minimax/DeepSeek-Flash`), does the searching, long reading and testing, and passes on the points that matter with the lines to open.
 - **Both think.** When an instruction looks odd, the facts do not fit the plan, or the user should decide, either one says so right away, with the evidence, before going on.
-- **The user's words travel whole.** Everything the user says in either pane reaches the other word for word, short remarks and corrections included: right away while it is working, otherwise at the top of the next message. When the user spoke to only one pane, that pane, worker included, sends the words right away with a line on what it did and which files it changed. Only the user approves; the other agent's agreement is not approval. Files outside the task folder change after that approval.
+- **The user's words travel whole.** Both sides pass every user message to the other right away, word for word, short remarks and corrections included, with a line on what they did and which files they changed. Only the user approves; the other agent's agreement is not approval. Files outside the task folder change after that approval.
 - **Finished means checked.** The work does what the user asked, someone saw it work, and whatever was not checked is named.
 
 ## Messages
