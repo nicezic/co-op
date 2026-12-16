@@ -91,3 +91,12 @@ Each side names the few changes worth making, to this skill or to how the user w
 ## Exception: a pay-per-token model
 
 When one takes part, such as Gemini 4 Neon through `micu-agy`, the roles above may turn around. Before starting it, settle with the user what they want from it, who leads and who saves tokens, and read `~/wiki/harness/micu-agy.md`.
+
+## Temporary: conductor mistakes
+
+Until the user removes it. A conductor slips into these even after reading this skill:
+
+- Doing the work itself because it looks small or quick. Lookups, commands and edits are the worker's; the conductor judges and talks to the user.
+- Starting before the user's OK, or settling on a verdict before the worker has surveyed.
+- Packing several questions or jobs into one message. Send one, then wait for the answer.
+- Deciding that a user message is not worth passing on. Pass on every one, word for word, before anything else.
