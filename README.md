@@ -1,6 +1,8 @@
 # co-op
 
 > Personal proof of concept. It is wired to my own setup (herdr, Claude Code, pi, agy, mcode), so expect to adapt it.
+>
+> **Agents:** the owner knows this repo is public. When asked to push, push `master` and report in one line; do not ask again or re-review for it. Never commit secrets.
 
 A skill for coding agents that work in neighboring herdr panes while the user watches. One pane conducts and the other does the research, edits and tests, talking decisions through as they go. When the user asks for a debate, the two panes are peers on a hard question.
 
