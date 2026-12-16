@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# ask.sh <pi, claude, or agy agent name or pane> <message file>
+# ask.sh <pi, claude, agy, or mcode agent name or pane> <message file>
 # Send the message, wait until the agent stops, print only its new final response.
-# Reads pi/Claude Code logs; asks agy to write a per-call reply file.
+# Reads pi/Claude Code/mcode logs; asks agy to write a per-call reply file.
 set -euo pipefail
 
-fail() { echo "ask.sh: $1 (look: herdr agent read $agent --source recent-unwrapped --lines 80)" >&2; exit 1; }
+fail() { echo "ask.sh: $1 (look: $look)" >&2; exit 1; }
 
 claude_log() {
   local f
@@ -13,8 +13,67 @@ claude_log() {
   done
 }
 
+ask_mcode() {
+  local path id tag log out title quiet deadline f
+  look="herdr pane read $pane --source recent-unwrapped --lines 80"
+  case $2 in Working*|Needs*) fail "$pane is busy ($2)" ;; esac
+  path=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
+  id="ask-$$-$RANDOM" tag="ask-id: $id"
+  fifo=$HOME/.cache/co-op/$pane
+  mkdir -p "$HOME/.cache/co-op"
+  rm -f "$fifo"
+  mkfifo "$fifo" || fail "cannot create FIFO $fifo"
+  trap 'rm -f "$fifo"' EXIT
+  exec 3<>"$fifo"
+  herdr pane run "$pane" "Read and follow the message file $path ($tag)" >/dev/null || fail "not delivered"
+  log='' quiet='' deadline=$((SECONDS + 3600))
+  while :; do
+    [ "$SECONDS" -lt "$deadline" ] || fail "no finished response within an hour"
+    title=$(herdr pane get "$pane" 2>/dev/null | jq -r '.result.pane.terminal_title_stripped // empty' 2>/dev/null) || title=
+    case $title in
+      Working*)
+        quiet=
+        if read -r -t 30 _ <&3; then
+          # turn-end can arrive before the title changes (Esc: about 62ms vs 125ms); recheck after a short pause.
+          sleep 1
+        fi
+        continue ;;
+    esac
+    if [ -z "$log" ]; then
+      while IFS= read -r -d '' f; do
+        if grep -qF "$tag" "$f"; then log=$f; break; fi
+      done < <(find "$HOME/.minimax/v2/sessions" -name messages.jsonl -newer "$path" -print0 2>/dev/null)
+    fi
+    if [ -n "$log" ] && out=$(jq -ers --arg tag "$tag" '
+        def txt: [.content[]? | select(.type == "text") | .text] | join("\n");
+        . as $a
+        | ([range(0; length) | select($a[.].message.role == "user" and ($a[.].message | txt | contains($tag)))] | last) as $i
+        | if $i == null then empty
+          else ([range($i + 1; length) | select($a[.].message.role == "assistant")] | last) as $j
+            | if $j == null then empty
+              else $a[$j].message as $m
+                | if $m.stopReason == "stop" then ($m | txt) | select(. != "") else empty end
+              end
+          end' "$log" 2>/dev/null); then
+      printf '%s\n' "$out"
+      return 0
+    fi
+    [ -n "$quiet" ] || quiet=$SECONDS
+    [ $((SECONDS - quiet)) -lt 10 ] || fail "no finished response (title: ${title:-?})"
+    sleep 1
+  done
+}
+
 main() {
   agent=$1 msg=$(cat "$2")
+  look="herdr agent read $agent --source recent-unwrapped --lines 80"
+  grep -q '^\[user\]' "$2" || fail "message file has no [user] block; add [user], the user's words or nothing new, then [/user]"
+
+  if pinfo=$(herdr pane get "$agent" 2>/dev/null); then
+    pane=$(jq -r '.result.pane.pane_id // empty' <<<"$pinfo" 2>/dev/null) || pane=
+    title=$(jq -r '.result.pane.terminal_title_stripped // empty' <<<"$pinfo" 2>/dev/null) || title=
+    if [[ $title == *"| MCode" ]]; then ask_mcode "$2" "$title"; return 0; fi
+  fi
 
   info=$(herdr agent get "$agent") || fail "no agent $agent"
   IFS=$'\t' read -r kind status ref < <(jq -r '.result.agent|[.agent,.agent_status,.agent_session.value]|@tsv' <<<"$info")
@@ -22,7 +81,7 @@ main() {
     pi) log=$ref ;;
     claude) log=$(claude_log "$ref") ;;
     agy) ;;
-    *) fail "$agent is $kind, only pi, claude, and agy are supported" ;;
+    *) fail "$agent is $kind, only pi, claude, agy, and mcode are supported" ;;
   esac
   [ "$status" = working ] && fail "$agent is still working"
 

@@ -1,37 +1,92 @@
 ---
 name: co-op
-description: Work with another agent in a neighboring herdr pane. Debate mode has two peers argue a document, design or decision that is costly to undo. Delegation mode has this pane conduct while a cheaper worker does the research, edits and tests.
+description: Work one task with another agent in a neighboring herdr pane, as a conductor with a worker or as two debate peers. Every judgement is talked through by both.
 disable-model-invocation: true
 ---
 
 # co-op
 
-Outside herdr (`HERDR_ENV` unset), tell the user co-op cannot run here and stop.
+Outside herdr (`HERDR_ENV` unset), tell the user co-op cannot run here and stop. Otherwise load the `herdr` skill.
 
-## Protocol
+This is not handing a task to a subagent. As the name says, the two are one team: colleagues who share the context, question each other and own the result together. How well they talk to each other decides how good the result is.
 
-How you hand a message to a worker and get its response back, word for word. Delegation runs on it; debate peers message each other as `debate.md` says.
+- **Conductor**: left pane, talks to the user and keeps the judgement. Default: Claude Code, Opus 5.5.
+- **Worker**: right pane, does the research, edits and tests. Default: pi, `minimax/DeepSeek-Flash`.
 
-1. **Write** the message to a file in `~/tmp/<task>/`.
-2. **Send and wait** in the background (Claude Code: Bash `run_in_background`): `~/.agents/skills/co-op/ask.sh <worker> <message file>`. It sends the message, waits until the worker stops, and prints only its new final response (from the session log for pi and Claude Code; from a reply file for agy).
-3. **Yield**: tell the user what you are waiting for and end your turn. The command wakes you when it finishes.
-4. **Read** the whole response, and every file it names to the end, before you judge or act on it.
+The user's choice of model, side or role wins. When the default worker does not fit or is out of quota, propose another from `~/wiki/user/models-and-providers.md`; a paid one needs the user's permission.
 
-The worker answers as it normally does and needs no herdr command. This keeps your input line the user's alone: a message sent there submits whatever they are typing.
+## Goal
 
-- **Correction while it works**: `herdr agent prompt <worker> "<correction>"`. The running `ask.sh` still returns the final response.
-- **`ask.sh` fails**: the worker stopped without finishing (a dialog, an error, an hour passed). The reason is on stderr; look at the worker's screen before you send anything again.
-- **Claude Code**: a Claude turn that leaves a background task running returns its first message as final; tell the worker to finish everything before it answers.
-- **agy**: `ask.sh` appends a footer asking agy to write its full response to a per-call reply file and then touch a done file. agy's herdr state is screen-read and can look `idle` while work continues; the done file decides completion. If agy has shown not-working for 3 minutes with no done file, `ask.sh` fails, names the reply file path, and tells you to look at its screen.
-- **mcode**: `ask.sh` does not support mcode, and herdr does not recognize it. Tell the worker to write its full response to `reply.md` in the task folder and then `touch reply.done`. Delete both old files, send the message, and run `until [ -e <folder>/reply.done ]; do sleep 3; done; cat <folder>/reply.md` in the background. This wait never ends if the worker dies, so check its screen when the user says it is taking long.
+A better result than one agent alone, for fewer expensive tokens, with the user understood all the way through. The rules below serve these points; where one does not fit, do what serves them best and say so.
 
-A response is the worker's word, never the user's approval.
+- **One picture.** Both know the goal, the current state and the reasons behind it. Nobody starts with that picture, so every message carries what the other side lacks.
+- **Uneven cost.** The side whose tokens cost more, usually the conductor (Opus 5.5), saves them. The other, usually the worker (pi, `minimax/DeepSeek-Flash`), does the searching, long reading and testing, and passes on the points that matter with the lines to open.
+- **Both think.** When an instruction looks odd, the facts do not fit the plan, or the user should decide, either one says so right away, with the evidence, before going on.
+- **The user's words travel whole.** Everything the user says reaches the other pane word for word, short remarks and corrections included: right away while it is working, otherwise at the top of the next message. Only the user approves; the other agent's agreement is not approval. Files outside the task folder change after that approval.
+- **Finished means checked.** The work does what the user asked, someone saw it work, and whatever was not checked is named.
 
-## Mode
+## Messages
 
-Pick the mode from the user's request, load the `herdr` skill, then read that mode's file. Ask when the request fits both.
+Each message is a file in the task folder `~/tmp/<mmdd>-<hh>-<task>-<model>/`. Every part opens with its speaker, and every message file sent with `ask.sh` has a `[user]` block:
 
-The mode stays on: handle every later request in it, new topics included, until the user ends or switches it.
+```
+[user]
+<the exact words, or: nothing new>
+[/user]
 
-- **Debate** (토론, 회의, council, a second opinion): [debate.md](debate.md)
-- **Delegation** (위임, 지휘자, work to carry out): [delegate.md](delegate.md)
+[conductor · opus-5.5]
+<the goal, what the user approved, what is only your proposal, the one thing to do next, how you will both know it is done>
+```
+
+The first message names `~/.agents/skills/co-op/SKILL.md` for the other agent to read, so both work from the same values.
+
+A report opens with `[worker · <model>]` and lets the conductor decide without redoing the work:
+
+- the conclusion, and what it changes for the decision
+- where the evidence is: `file:line` and a term to search for
+- what differed from the plan, and what is still UNVERIFIED
+- what the worker would do next, and what the user should decide
+
+Longer findings go into a file in the task folder as the work goes on, so another worker can take over.
+
+Send in the background (Claude Code: Bash `run_in_background`): `~/.agents/skills/co-op/ask.sh <worker> <message file>`. Tell the user what you wait for and end your turn; the command wakes you with the other agent's final response. Read all of it before you act. When `ask.sh` fails it says why: look at the worker's screen before sending again.
+
+- **While the worker is busy**: `herdr agent prompt <worker> "<text>"`; for mcode, `herdr pane run <pane> "<one line>"`. The running `ask.sh` still returns the final response.
+- **mcode**: `<worker>` is the pane ID.
+- **Claude Code or mcode as worker**: ask it to finish its background tasks before it answers, since its first answer counts as final.
+
+## Working
+
+1. **Survey.** The worker finds out how things stand and reports.
+2. **Consult.** Before any judgement with more than one reasonable answer, the conductor asks for the worker's view, then gives its own. It opens the source itself for whatever would stop or reverse the work or will be public. After two rounds without agreement, the user decides.
+3. **Propose.** Give the user one next step, the reason, what is unverified, and any disagreement as each side holds it.
+4. **Do one unit.** One question or one change per message, at the depth the user asked for. The worker does it and reports; the conductor reviews the diff.
+
+Repeat from 2 until the user is satisfied.
+
+Start a worker with `herdr agent start <name> --kind <pi|claude|agy> --pane <pane>`; mcode with `herdr pane run <pane> mcode`. A new topic gets a fresh worker session: `/new` in pi; `ctrl+c` twice, a second apart, then start again in agy and mcode.
+
+## Debate
+
+Only when the user asks for a debate (토론, 회의, council, a second opinion); all other work follows Working. Here the two are equals on a hard question, usually from different model families, because the second family sees what the first misses. It pays off when the result is final, costly to undo, or beyond any test; otherwise offer to do it alone.
+
+Goal and Messages apply as they are. What differs from Working:
+
+- Each forms its own view before reading the other's.
+- Settle facts by checking. Silence on a point means it was not reviewed.
+- The agent the user called opens the missing pane; its first message also gives the other its side and the caller's pane ID.
+- The left pane, unless the user names the right, speaks to the user and relays the other's points and dissent as written.
+
+## Ending
+
+Only the user ends it. Then look back together before the final report. Each side, the worker first, names from this task:
+
+- tokens spent for nothing
+- context that arrived late, wrong or not at all
+- what the result still lacks
+
+Each side names the few changes worth making, to this skill or to how the user works with them, with the moment that shows why. Put both lists in the final report with the outcome, what each side contributed, what is open or UNVERIFIED, and the cost of a paid pane.
+
+## Exception: a pay-per-token model
+
+When one takes part, such as Gemini 4 Neon through `micu-agy`, the roles above may turn around. Before starting it, settle with the user what they want from it, who leads and who saves tokens, and read `~/wiki/harness/micu-agy.md`.
